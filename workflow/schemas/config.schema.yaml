@@ -62,6 +62,22 @@ properties:
     enum: ["unstranded", "yes", "reverse"]
     description: Strandedness of the RNA-seq library (htseq-count style)
 
+  interactive_report:
+    type: object
+    properties:
+      string_db:
+        type: object
+        properties:
+          run:
+            type: boolean
+            default: true
+            description: Query STRING-db for enrichment of up- and down-regulated host genes (needs internet)
+          top_genes:
+            type: integer
+            minimum: 1
+            default: 100
+            description: Number of most significant genes in the STRING-db network image
+
   lfc_shrinkage:
     type: boolean
     description: Whether to apply log fold change shrinkage

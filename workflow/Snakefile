@@ -1,4 +1,5 @@
 include: "scripts/general_functions.smk"
+include: "scripts/interactive_report_functions.smk"
 
 
 # Workflow version
@@ -41,6 +42,7 @@ include: "rules/mapping.smk"
 include: "rules/deseq2.smk"
 include: "rules/plotting.smk"
 include: "rules/deeptools.smk"
+include: "rules/interactive_report.smk"
 
 
 # Target rule
@@ -53,6 +55,12 @@ rule all:
         expand("results/bigwig/{sample}.bw", sample=SAMPLES),
         expand("results/plots/volcano/{comparison}.pdf", comparison=COMPARISONS),
         expand("results/plots/gprofiler2/{comparison}/", comparison=COMPARISONS),
+        "results/interactive_report.html",
+
+
+# STRING-db needs internet, which cluster compute nodes often lack
+localrules:
+    string_db,
 
 
 # Save snakemake terminal output to log file

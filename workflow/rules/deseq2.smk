@@ -12,6 +12,7 @@ rule deseq2:
         ),
         rdata="results/deseq2/dds.RData",
         scale_factors="results/deseq2/scale_factors.txt",
+        vst="results/deseq2/vst.csv.gz",
     params:
         strand=config["stranded"],
         genome=resources.genome,

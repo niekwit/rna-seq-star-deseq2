@@ -7,7 +7,8 @@ library(ggplot2)
 library(cowplot)
 
 # get snakemake variables
-files <- snakemake@input[[1]]
+# all STAR logs (snakemake@input[[1]] would be the first one only)
+files <- unlist(snakemake@input)
 
 # create df for storing mapping rates
 df <- as.data.frame(matrix(ncol = 2, nrow = 0))

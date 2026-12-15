@@ -29,6 +29,15 @@ lfc_shrinkage: FALSE # whether to apply log fold change shrinkage in DESeq2 anal
 fdr_cutoff: 0.05 # cut off for volcano plots
 fc_cutoff: 0.5 # log2 fold change cut off for volcano plots
 
+# Interactive report (results/interactive_report.html)
+# --------------------------------------
+interactive_report:
+  string_db:
+    # query STRING-db (needs internet) for enrichment and networks of the
+    # up- and down-regulated host genes of each comparison
+    run: True
+    top_genes: 100 # number of most significant genes in the network image
+
 # BigWig parameters for deepTools
 # --------------------------------------
 deeptools:

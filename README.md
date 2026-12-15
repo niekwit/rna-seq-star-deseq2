@@ -130,6 +130,15 @@ lfc_shrinkage: TRUE # whether to apply log fold change shrinkage in DESeq2 analy
 fdr_cutoff: 0.05 # cut off for volcano plots
 fc_cutoff: 0.5 # log2 fold change cut off for volcano plots
 
+# Interactive report (results/interactive_report.html)
+# --------------------------------------
+interactive_report:
+  string_db:
+    # query STRING-db (needs internet) for enrichment and networks of the
+    # up- and down-regulated host genes of each comparison
+    run: True
+    top_genes: 100 # number of most significant genes in the network image
+
 # BigWig parameters for deepTools
 # --------------------------------------
 deeptools:
@@ -235,7 +244,25 @@ results/
 ├── deseq2
 │   ├── 72hr_vs_5hr.csv
 │   ├── dds.RData
-│   └── scale_factors.txt
+│   ├── scale_factors.txt
+│   └── vst.csv.gz
+├── interactive_report
+│   └── stringdb
+│       └── genes
+│           └── 72hr_vs_5hr
+│               ├── down
+│               │   ├── enrichment.csv
+│               │   ├── id_mapping.csv
+│               │   ├── meta.json
+│               │   ├── network.svg
+│               │   └── string_version.txt
+│               └── up
+│                   ├── enrichment.csv
+│                   ├── id_mapping.csv
+│                   ├── meta.json
+│                   ├── network.svg
+│                   └── string_version.txt
+├── interactive_report.html
 ├── mapped
 │   ├── 5hr_1
 │   │   ├── 5hr_1.Aligned.sortedByCoord.out.bam
@@ -271,15 +298,12 @@ results/
 │       └── 72hr_2.SJ.out.tab
 ├── plots
 │   ├── gprofiler2
-│   │   ├── 72hr_vs_5hr
-│   │   │   ├── downregulated.pdf
-│   │   │   ├── downregulated.txt
-│   │   │   ├── upregulated.pdf
-│   │   │   └── upregulated.txt
-│   │   ├── downregulated.pdf
-│   │   ├── downregulated.txt
-│   │   ├── upregulated.pdf
-│   │   └── upregulated.txt
+│   │   └── 72hr_vs_5hr
+│   │       ├── downregulated.pdf
+│   │       ├── downregulated.txt
+│   │       ├── upregulated.pdf
+│   │       └── upregulated.txt
+│   ├── mapping_rates.csv
 │   ├── mapping_rates.pdf
 │   ├── pca.pdf
 │   ├── sample_distance.pdf
@@ -312,8 +336,20 @@ results/
     ├── 72hr_1.fastq.gz_trimming_report.txt
     └── 72hr_2.fastq.gz_trimming_report.txt
 
-16 directories, 68 files
+22 directories, 77 files
 ```
+
+## Interactive report
+
+`results/interactive_report.html` is one self-contained interactive report of the DESeq2 results, made with [rnaseq-report](https://github.com/niekwit/rnaseq-report). Open it in a web browser; it works offline, except for the STRING-db gene information popup. It has:
+
+- per comparison: volcano and MA plots with gene search and click-to-label, normalised counts per gene, and a filterable, downloadable results table
+- STRING-db enrichment and networks of the up- and down-regulated genes (`padj < fdr_cutoff` and `|log2FC| > fc_cutoff`)
+- a Samples tab with mapping rates, PCA and sample distances, from variance-stabilised counts (`results/deseq2/vst.csv.gz`, `DESeq2::vst` with `blind = TRUE`)
+
+With a viral genome (`viral_genome.apply`), host and viral genes get separate tabs, STRING-db is run on host genes only, and the Samples tab can show all features or host genes only. The split is for display: padj is as DESeq2 computed it over host and viral genes together.
+
+`interactive_report.string_db.run` queries STRING-db over the internet. The rule runs on the node that submits jobs, not on cluster compute nodes. Set it to `False` to build the report without STRING-db. `interactive_report` can be left out of older config files: the defaults above are used.
 
 ## Creating the report
 

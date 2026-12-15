@@ -148,6 +148,23 @@ batch_corrected_counts <- as.data.frame(assay(vsd))
 print("Saving DESeqDataSet...")
 save(dds, file = snakemake@output[["rdata"]])
 
+# Variance-stabilised counts for the interactive report's sample QC (PCA and
+# sample distances): blind = TRUE and without batch correction, unlike vsd
+# above, which is only used for the BigWig scale factors. vst() estimates
+# dispersions on a subset of 1000 rows; small data sets (e.g. .test_se) have
+# too few, so fall back to transforming all rows.
+print("Saving variance-stabilised counts for the interactive report...")
+vsd_qc <- tryCatch(
+  vst(dds, blind = TRUE),
+  error = function(e) {
+    print(paste0("vst() failed (", conditionMessage(e), "), using all rows..."))
+    varianceStabilizingTransformation(dds, blind = TRUE)
+  }
+)
+vst_df <- as.data.frame(assay(vsd_qc)) %>%
+  mutate(ensembl_gene_id = rownames(vsd_qc), .before = 1)
+write_csv(vst_df, snakemake@output[["vst"]]) # gzipped: file name ends in .gz
+
 # Export comprehensive Scaling Factors for BigWig scaling
 print("Calculating scaling factors for BigWig generation...")
 sf_df <- data.frame(

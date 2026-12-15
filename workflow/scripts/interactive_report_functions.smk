@@ -33,7 +33,7 @@ def string_db_targets(files=("meta.json",)):
         return []
     return expand(
         "results/interactive_report/stringdb/genes/{comparison}/{direction}/{file}",
-        comparison=COMPARISONS,
+        comparison=sorted(COMPARISONS),
         direction=["up", "down"],
         file=files,
     )
@@ -47,7 +47,7 @@ def interactive_report_args():
     --split gives each its own tab (one tab without a viral genome). With a
     viral genome, the Samples tab offers all features and host genes only.
     """
-    csvs = expand("results/deseq2/{comparison}.csv", comparison=COMPARISONS)
+    csvs = expand("results/deseq2/{comparison}.csv", comparison=sorted(COMPARISONS))
     vst = "results/deseq2/vst.csv.gz"
     args = [f"--results genes Genes {' '.join(csvs)}", "--split genes class"]
     if config["viral_genome"]["apply"]:
